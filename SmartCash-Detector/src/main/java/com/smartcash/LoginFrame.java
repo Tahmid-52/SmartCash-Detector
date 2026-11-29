@@ -1,0 +1,71 @@
+package com.smartcash;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class LoginFrame extends JFrame {
+
+    private JTextField usernameField;
+    private JPasswordField passwordField;
+    private JButton loginButton;
+
+    public LoginFrame() {
+
+        setTitle("SmartCash Detector - Owner Login");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(4, 2, 10, 15));
+
+        JLabel titleLabel = new JLabel("SMARTCASH DETECTOR");
+        JLabel usernameLabel = new JLabel("Username:");
+        JLabel passwordLabel = new JLabel("Password:");
+
+        usernameField = new JTextField();
+        passwordField = new JPasswordField();
+
+        loginButton = new JButton("Login");
+
+        panel.add(titleLabel);
+        panel.add(new JLabel(""));
+
+        panel.add(usernameLabel);
+        panel.add(usernameField);
+
+        panel.add(passwordLabel);
+        panel.add(passwordField);
+
+        panel.add(new JLabel(""));
+        panel.add(loginButton);
+
+        add(panel);
+
+        loginButton.addActionListener(e -> checkLogin());
+    }
+
+    private void checkLogin() {
+
+        String username = usernameField.getText();
+        String password = new String(passwordField.getPassword());
+
+        if (username.equals("owner") && password.equals("1234")) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Login Successful! Welcome Owner."
+            );
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Incorrect Username or Password!",
+                    "Login Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+}
