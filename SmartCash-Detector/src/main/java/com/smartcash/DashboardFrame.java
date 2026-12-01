@@ -34,12 +34,14 @@ public class DashboardFrame extends JFrame {
         JPanel buttonPanel = new JPanel();
 
         JButton historyButton = new JButton("Transaction History");
+        JButton transactionButton = new JButton("New Transaction");
         JButton reportButton = new JButton("Daily Report");
         JButton videoButton = new JButton("Video Input");
 
         buttonPanel.add(historyButton);
         buttonPanel.add(reportButton);
         buttonPanel.add(videoButton);
+        buttonPanel.add(transactionButton);
 
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
@@ -54,6 +56,10 @@ public class DashboardFrame extends JFrame {
         videoButton.addActionListener(e ->
                 JOptionPane.showMessageDialog(this,
                         "Video Input - Coming Soon"));
+        transactionButton.addActionListener(e -> {
+            TransactionFrame transactionFrame = new TransactionFrame();
+            transactionFrame.setVisible(true);
+        });
 
         add(mainPanel);
     }
