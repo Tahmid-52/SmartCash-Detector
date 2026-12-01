@@ -45,7 +45,6 @@ public class LoginFrame extends JFrame {
 
         loginButton.addActionListener(e -> checkLogin());
     }
-
     private void checkLogin() {
 
         String username = usernameField.getText();
@@ -58,6 +57,11 @@ public class LoginFrame extends JFrame {
                     "Login Successful! Welcome Owner."
             );
 
+            DashboardFrame dashboard = new DashboardFrame();
+            dashboard.setVisible(true);
+
+            dispose();
+
         } else {
 
             JOptionPane.showMessageDialog(
@@ -68,4 +72,5 @@ public class LoginFrame extends JFrame {
             );
         }
     }
-}
+
+        }
