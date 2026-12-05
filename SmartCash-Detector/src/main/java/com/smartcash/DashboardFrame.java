@@ -45,13 +45,15 @@ public class DashboardFrame extends JFrame {
 
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-        historyButton.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Transaction History - Coming Soon"));
+        historyButton.addActionListener(e -> {
+            HistoryFrame historyFrame = new HistoryFrame();
+            historyFrame.setVisible(true);
+        });
 
-        reportButton.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Daily Report - Coming Soon"));
+        reportButton.addActionListener(e -> {
+            ReportFrame reportFrame = new ReportFrame();
+            reportFrame.setVisible(true);
+        });
 
         videoButton.addActionListener(e ->
                 JOptionPane.showMessageDialog(this,

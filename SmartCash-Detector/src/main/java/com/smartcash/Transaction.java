@@ -1,10 +1,13 @@
 package com.smartcash;
 
+import java.time.LocalDateTime;
+
 public class Transaction {
 
     private double customerPayment;
     private double changeReturned;
     private double netCashReceived;
+    private LocalDateTime transactionTime;
 
     public Transaction(double customerPayment, double changeReturned) {
 
@@ -12,6 +15,8 @@ public class Transaction {
         this.changeReturned = changeReturned;
 
         this.netCashReceived = customerPayment - changeReturned;
+
+        this.transactionTime = LocalDateTime.now();
     }
 
     public double getCustomerPayment() {
@@ -24,5 +29,9 @@ public class Transaction {
 
     public double getNetCashReceived() {
         return netCashReceived;
+    }
+
+    public LocalDateTime getTransactionTime() {
+        return transactionTime;
     }
 }

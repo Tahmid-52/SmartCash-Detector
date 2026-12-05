@@ -64,6 +64,7 @@ public class TransactionFrame extends JFrame {
             }
 
             Transaction transaction = new Transaction(payment, change);
+            TransactionManager.addTransaction(transaction);
 
             resultLabel.setText(
                     String.format("Net Cash Received: ৳%.2f",
