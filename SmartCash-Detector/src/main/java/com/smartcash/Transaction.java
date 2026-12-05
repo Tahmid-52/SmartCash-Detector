@@ -11,12 +11,17 @@ public class Transaction {
 
     public Transaction(double customerPayment, double changeReturned) {
 
+        this(customerPayment, changeReturned, LocalDateTime.now());
+    }
+
+    public Transaction(double customerPayment,
+                       double changeReturned,
+                       LocalDateTime transactionTime) {
+
         this.customerPayment = customerPayment;
         this.changeReturned = changeReturned;
-
         this.netCashReceived = customerPayment - changeReturned;
-
-        this.transactionTime = LocalDateTime.now();
+        this.transactionTime = transactionTime;
     }
 
     public double getCustomerPayment() {
