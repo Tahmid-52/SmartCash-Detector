@@ -55,9 +55,10 @@ public class DashboardFrame extends JFrame {
             reportFrame.setVisible(true);
         });
 
-        videoButton.addActionListener(e ->
-                JOptionPane.showMessageDialog(this,
-                        "Video Input - Coming Soon"));
+        videoButton.addActionListener(e -> {
+            VideoFrame videoFrame = new VideoFrame();
+            videoFrame.setVisible(true);
+        });
         transactionButton.addActionListener(e -> {
             TransactionFrame transactionFrame = new TransactionFrame();
             transactionFrame.setVisible(true);

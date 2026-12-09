@@ -1,12 +1,15 @@
 package com.smartcash;
 
-import org.opencv.core.Core;
-import org.opencv.core.Mat;
-import org.opencv.core.Core.MinMaxLocResult;
+import org.opencv.core.*;
+import org.opencv.features2d.BFMatcher;
+import org.opencv.features2d.DescriptorMatcher;
+import org.opencv.features2d.ORB;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CurrencyDetector {
 
@@ -14,8 +17,32 @@ public class CurrencyDetector {
 
     public String detectCurrency(Mat frame) {
 
-        String detectedCurrency = "Unknown";
-        double highestScore = 0.0;
+        if (frame == null || frame.empty()) {
+            return "Unknown";
+        }
+
+        ORB orb = ORB.create(1500);
+
+        Mat grayFrame = new Mat();
+        MatOfKeyPoint frameKeypoints = new MatOfKeyPoint();
+        Mat frameDescriptors = new Mat();
+
+        Imgproc.cvtColor(
+                frame,
+                grayFrame,
+                Imgproc.COLOR_BGR2GRAY
+        );
+
+        orb.detectAndCompute(
+                grayFrame,
+                new Mat(),
+                frameKeypoints,
+                frameDescriptors
+        );
+
+        if (frameDescriptors.empty()) {
+            return "Unknown";
+        }
 
         File dataset = new File(DATASET_PATH);
 
@@ -23,13 +50,27 @@ public class CurrencyDetector {
             return "Dataset Not Found";
         }
 
+        String bestCurrency = "Unknown";
+        int highestMatches = 0;
+
+        BFMatcher matcher = BFMatcher.create(
+                Core.NORM_HAMMING,
+                false
+        );
+
         for (File folder : dataset.listFiles()) {
 
             if (!folder.isDirectory()) {
                 continue;
             }
 
-            for (File image : folder.listFiles()) {
+            File[] images = folder.listFiles();
+
+            if (images == null) {
+                continue;
+            }
+
+            for (File image : images) {
 
                 Mat template = Imgcodecs.imread(
                         image.getAbsolutePath()
@@ -39,37 +80,79 @@ public class CurrencyDetector {
                     continue;
                 }
 
-                if (frame.cols() < template.cols()
-                        || frame.rows() < template.rows()) {
-                    template.release();
-                    continue;
-                }
+                Mat grayTemplate = new Mat();
+                MatOfKeyPoint templateKeypoints = new MatOfKeyPoint();
+                Mat templateDescriptors = new Mat();
 
-                Mat result = new Mat();
-
-                Imgproc.matchTemplate(
-                        frame,
+                Imgproc.cvtColor(
                         template,
-                        result,
-                        Imgproc.TM_CCOEFF_NORMED
+                        grayTemplate,
+                        Imgproc.COLOR_BGR2GRAY
                 );
 
-                MinMaxLocResult match = Core.minMaxLoc(result);
+                orb.detectAndCompute(
+                        grayTemplate,
+                        new Mat(),
+                        templateKeypoints,
+                        templateDescriptors
+                );
 
-                if (match.maxVal > highestScore) {
-                    highestScore = match.maxVal;
-                    detectedCurrency = folder.getName();
+                if (!templateDescriptors.empty()
+                        && templateDescriptors.rows() >= 2) {
+
+                    List<MatOfDMatch> matches = new ArrayList<>();
+
+                    matcher.knnMatch(
+                            templateDescriptors,
+                            frameDescriptors,
+                            matches,
+                            2
+                    );
+
+                    int goodMatches = 0;
+
+                    for (MatOfDMatch match : matches) {
+
+                        DMatch[] pair = match.toArray();
+
+                        if (pair.length >= 2
+                                && pair[0].distance < 0.75 * pair[1].distance) {
+
+                            goodMatches++;
+                        }
+
+                        match.release();
+                    }
+
+                    if (goodMatches > highestMatches) {
+
+                        highestMatches = goodMatches;
+                        bestCurrency = folder.getName();
+                    }
                 }
 
                 template.release();
-                result.release();
+                grayTemplate.release();
+                templateKeypoints.release();
+                templateDescriptors.release();
             }
         }
 
-        if (highestScore < 0.65) {
+        matcher.clear();
+
+        grayFrame.release();
+        frameKeypoints.release();
+        frameDescriptors.release();
+
+        System.out.println(
+                "Detected: " + bestCurrency
+                        + " | Good Matches: " + highestMatches
+        );
+
+        if (highestMatches < 8) {
             return "Unknown";
         }
 
-        return detectedCurrency;
+        return bestCurrency;
     }
 }

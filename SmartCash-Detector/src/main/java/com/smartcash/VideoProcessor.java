@@ -1,11 +1,9 @@
 package com.smartcash;
 
 import nu.pattern.OpenCV;
-
 import org.opencv.core.Mat;
 import org.opencv.videoio.VideoCapture;
 import org.opencv.videoio.Videoio;
-import org.opencv.imgcodecs.Imgcodecs;
 
 import java.io.File;
 
@@ -22,47 +20,42 @@ public class VideoProcessor {
             return "Error: Cannot open video!";
         }
 
-        double width =
-                capture.get(Videoio.CAP_PROP_FRAME_WIDTH);
+        CurrencyDetector detector = new CurrencyDetector();
 
-        double height =
-                capture.get(Videoio.CAP_PROP_FRAME_HEIGHT);
-
-        double fps =
-                capture.get(Videoio.CAP_PROP_FPS);
-
-        double totalFrames =
-                capture.get(Videoio.CAP_PROP_FRAME_COUNT);
+        double fps = capture.get(Videoio.CAP_PROP_FPS);
 
         if (fps <= 0) {
             fps = 30;
         }
 
-        int frameInterval = Math.max(1, (int) Math.round(fps));
-
-        File outputFolder = new File("video_frames");
-
-        if (!outputFolder.exists()) {
-            outputFolder.mkdirs();
-        }
+        int frameInterval = (int) Math.round(fps);
 
         Mat frame = new Mat();
 
         int frameIndex = 0;
-        int savedFrames = 0;
+        String payment = "";
+        String change = "";
+        String previousDetection = "Unknown";
 
-        while (capture.read(frame) && savedFrames < 10) {
+        while (capture.read(frame)) {
 
             if (frameIndex % frameInterval == 0) {
 
-                String fileName = String.format(
-                        "video_frames/frame_%02d.jpg",
-                        savedFrames + 1
-                );
+                String detected =
+                        detector.detectCurrency(frame);
 
-                Imgcodecs.imwrite(fileName, frame);
+                if (!detected.equals("Unknown")
+                        && !detected.equals(previousDetection)) {
 
-                savedFrames++;
+                    if (payment.isEmpty()) {
+                        payment = detected;
+                    } else if (change.isEmpty()) {
+                        change = detected;
+                        break;
+                    }
+                }
+
+                previousDetection = detected;
             }
 
             frameIndex++;
@@ -71,14 +64,18 @@ public class VideoProcessor {
         capture.release();
         frame.release();
 
-        return String.format(
-                "Video Processing Successful!\n\n" +
-                        "Resolution: %.0f x %.0f\n" +
-                        "FPS: %.2f\n" +
-                        "Total Frames: %.0f\n" +
-                        "Extracted Frames: %d\n\n" +
-                        "Frames saved in video_frames folder!",
-                width, height, fps, totalFrames, savedFrames
-        );
+        if (payment.isEmpty() || change.isEmpty()) {
+            return "Could not detect two different notes!";
+        }
+
+        int paymentAmount = Integer.parseInt(payment);
+        int changeAmount = Integer.parseInt(change);
+
+        int netCash = paymentAmount - changeAmount;
+
+        return "Currency Detection Result\n\n"
+                + "Customer Payment: ৳" + paymentAmount
+                + "\nChange Returned: ৳" + changeAmount
+                + "\nNet Cash Received: ৳" + netCash;
     }
 }
