@@ -44,7 +44,22 @@ public class LoginFrame extends JFrame {
         add(panel);
 
         loginButton.addActionListener(e -> checkLogin());
+
+        // Press Enter in Username to move to Password
+        usernameField.addActionListener(e -> passwordField.requestFocusInWindow());
+
+        // Press Enter in Password to perform Login
+        passwordField.addActionListener(e -> checkLogin());
+
+        // Automatically focus Username when window opens
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent e) {
+                usernameField.requestFocusInWindow();
+            }
+        });
     }
+
     private void checkLogin() {
 
         String username = usernameField.getText();
@@ -70,7 +85,9 @@ public class LoginFrame extends JFrame {
                     "Login Failed",
                     JOptionPane.ERROR_MESSAGE
             );
+
+            passwordField.setText("");
+            usernameField.requestFocusInWindow();
         }
     }
-
-        }
+}

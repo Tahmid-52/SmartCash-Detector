@@ -2,8 +2,14 @@ package com.smartcash;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 public class DashboardFrame extends JFrame {
+
+    private JLabel totalTransactionsValue;
+    private JLabel customerPaymentValue;
+    private JLabel changeReturnedValue;
+    private JLabel netCashValue;
 
     public DashboardFrame() {
 
@@ -24,10 +30,26 @@ public class DashboardFrame extends JFrame {
         JPanel summaryPanel = new JPanel();
         summaryPanel.setLayout(new GridLayout(2, 2, 15, 15));
 
-        summaryPanel.add(createCard("Total Transactions", "0"));
-        summaryPanel.add(createCard("Customer Payment", "৳0.00"));
-        summaryPanel.add(createCard("Change Returned", "৳0.00"));
-        summaryPanel.add(createCard("Net Cash Received", "৳0.00"));
+        totalTransactionsValue = new JLabel("0");
+        customerPaymentValue = new JLabel("BDT 0.00");
+        changeReturnedValue = new JLabel("BDT 0.00");
+        netCashValue = new JLabel("BDT 0.00");
+
+        summaryPanel.add(
+                createCard("Total Transactions", totalTransactionsValue)
+        );
+
+        summaryPanel.add(
+                createCard("Customer Payment", customerPaymentValue)
+        );
+
+        summaryPanel.add(
+                createCard("Change Returned", changeReturnedValue)
+        );
+
+        summaryPanel.add(
+                createCard("Net Cash Received", netCashValue)
+        );
 
         mainPanel.add(summaryPanel, BorderLayout.CENTER);
 
@@ -59,25 +81,36 @@ public class DashboardFrame extends JFrame {
             VideoFrame videoFrame = new VideoFrame();
             videoFrame.setVisible(true);
         });
+
         transactionButton.addActionListener(e -> {
             TransactionFrame transactionFrame = new TransactionFrame();
             transactionFrame.setVisible(true);
         });
 
         add(mainPanel);
+
+        refreshDashboard();
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowActivated(WindowEvent e) {
+                refreshDashboard();
+            }
+        });
     }
 
-    private JPanel createCard(String title, String value) {
+    private JPanel createCard(String title, JLabel valueLabel) {
 
         JPanel card = new JPanel();
         card.setLayout(new GridLayout(2, 1));
 
-        card.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        card.setBorder(
+                BorderFactory.createLineBorder(Color.GRAY)
+        );
 
         JLabel titleLabel = new JLabel(title);
         titleLabel.setHorizontalAlignment(JLabel.CENTER);
 
-        JLabel valueLabel = new JLabel(value);
         valueLabel.setFont(new Font("Arial", Font.BOLD, 22));
         valueLabel.setHorizontalAlignment(JLabel.CENTER);
 
@@ -85,5 +118,41 @@ public class DashboardFrame extends JFrame {
         card.add(valueLabel);
 
         return card;
+    }
+
+    private void refreshDashboard() {
+
+        int totalTransactions =
+                TransactionManager.getTransactions().size();
+
+        double totalPayment = 0;
+        double totalChange = 0;
+        double totalNetCash = 0;
+
+        for (Transaction transaction :
+                TransactionManager.getTransactions()) {
+
+            totalPayment += transaction.getCustomerPayment();
+
+            totalChange += transaction.getChangeReturned();
+
+            totalNetCash += transaction.getNetCashReceived();
+        }
+
+        totalTransactionsValue.setText(
+                String.valueOf(totalTransactions)
+        );
+
+        customerPaymentValue.setText(
+                String.format("BDT %.2f", totalPayment)
+        );
+
+        changeReturnedValue.setText(
+                String.format("BDT %.2f", totalChange)
+        );
+
+        netCashValue.setText(
+                String.format("BDT %.2f", totalNetCash)
+        );
     }
 }
