@@ -28,28 +28,33 @@ public class VideoProcessor {
             fps = 30;
         }
 
-        int frameInterval = (int) Math.round(fps);
+        int frameInterval = Math.max(1, (int) Math.round(fps));
 
         Mat frame = new Mat();
 
         int frameIndex = 0;
+
         String payment = "";
         String change = "";
+
         String previousDetection = "Unknown";
 
         while (capture.read(frame)) {
 
             if (frameIndex % frameInterval == 0) {
 
-                String detected =
-                        detector.detectCurrency(frame);
+                String detected = detector.detectCurrency(frame);
 
                 if (!detected.equals("Unknown")
+                        && !detected.equals("Dataset Not Found")
                         && !detected.equals(previousDetection)) {
 
                     if (payment.isEmpty()) {
+
                         payment = detected;
+
                     } else if (change.isEmpty()) {
+
                         change = detected;
                         break;
                     }
@@ -71,11 +76,21 @@ public class VideoProcessor {
         int paymentAmount = Integer.parseInt(payment);
         int changeAmount = Integer.parseInt(change);
 
+        if (changeAmount > paymentAmount) {
+            return "Invalid Transaction!\nChange cannot be greater than payment.";
+        }
+
+        Transaction transaction =
+                new Transaction(paymentAmount, changeAmount);
+
+        TransactionManager.addTransaction(transaction);
+
         int netCash = paymentAmount - changeAmount;
 
-        return "Currency Detection Result\n\n"
+        return "Currency Detection Successful!\n\n"
                 + "Customer Payment: ৳" + paymentAmount
                 + "\nChange Returned: ৳" + changeAmount
-                + "\nNet Cash Received: ৳" + netCash;
+                + "\nNet Cash Received: ৳" + netCash
+                + "\n\nTransaction Saved Successfully!";
     }
 }
