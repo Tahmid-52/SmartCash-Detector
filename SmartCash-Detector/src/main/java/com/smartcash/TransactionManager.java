@@ -65,7 +65,7 @@ public class TransactionManager {
 
             String line;
 
-            reader.readLine(); // Skip CSV header
+            reader.readLine();
 
             while ((line = reader.readLine()) != null) {
 
